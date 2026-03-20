@@ -107,12 +107,41 @@ export default function App() {
   const [capturedValue, setCapturedValue] = useState(124500);
   const [selectedDeal, setSelectedDeal] = useState<Property | null>(null);
 
-  // Mock Data
-  const deals: Property[] = [
-    { id: '1', address: '123 Maple St, Atlanta GA', arv: 350000, repairs: 45000, mao: 190000, score: 8.5, reason: 'Tax Delinquent' },
-    { id: '2', address: '456 Oak Ave, Marietta GA', arv: 280000, repairs: 30000, mao: 161000, score: 7.2, reason: 'Price Drop' },
-    { id: '3', address: '789 Pine Rd, Decatur GA', arv: 420000, repairs: 80000, mao: 209000, score: 9.1, reason: 'Inherited / Vacant' },
-  ];
+  // Live WA Deals fetched from Supabase
+  const [deals, setDeals] = useState<Property[]>([]);
+
+  useEffect(() => {
+    const fetchDeals = async () => {
+      try {
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+        const { createClient } = await import('@supabase/supabase-js');
+        const supabase = createClient(supabaseUrl, supabaseKey);
+        const { data, error } = await supabase
+          .from('scrape_results')
+          .select('*')
+          .eq('state', 'WA');
+        if (error) {
+          console.error('Supabase fetch error:', error);
+          return;
+        }
+        // Transform Supabase rows into Property shape (adjust field names as needed)
+        const mapped: Property[] = (data || []).map((d:any) => ({
+          id: d.id || `${d.property_id}`,
+          address: d.address || `${d.property_id} (WA)`,
+          arv: d.list_price || 0,
+          repairs: d.repair_estimate || 0,
+          mao: d.mao || 0,
+          score: d.ai_score || 0,
+          reason: d.reason || 'Live WA Deal',
+        }));
+        setDeals(mapped);
+      } catch (e) {
+        console.error('Unexpected error fetching deals:', e);
+      }
+    };
+    fetchDeals();
+  }, []);
 
   const handleDeploy = () => {
     setIsDeploying(true);
