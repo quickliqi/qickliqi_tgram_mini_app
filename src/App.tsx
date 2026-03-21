@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
+import NegotiatorApp from './components/NegotiatorApp';
 import { 
   LayoutDashboard, 
   Search, 
@@ -333,110 +334,18 @@ export default function App() {
   );
 
   const renderNegotiator = () => (
-    <div className="space-y-6 pb-20">
-      <div className="text-center py-8">
-        <div className="relative inline-block">
-          <div className="w-24 h-24 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4 border-2 border-emerald-500/30">
-            <PhoneCall className="w-10 h-10 text-emerald-400" />
-          </div>
-          <motion.div 
-            animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
-            transition={{ repeat: Infinity, duration: 2 }}
-            className="absolute inset-0 rounded-full bg-emerald-500/20"
-          />
-        </div>
-        <h2 className="text-2xl font-bold">Seller: John Doe</h2>
-        <p className="text-emerald-400 text-sm font-mono">LIVE CALL ACTIVE • 04:12</p>
-      </div>
-
-      <Waveform active={true} />
-
-      {/* Real-time Transcription */}
-      <GlassCard className="bg-black/40 border-white/5">
-        <p className="text-[10px] text-white/30 uppercase mb-2">Live Transcription</p>
-        <div className="space-y-3 text-sm">
-          <p className="text-white/60"><span className="text-emerald-400 font-bold mr-2">SELLER:</span> "I just don't know if I can go that low, I need to pay off the mortgage..."</p>
-          <motion.div 
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl"
-          >
-            <div className="flex items-center gap-2 mb-1">
-              <Zap className="w-3 h-3 text-emerald-400" />
-              <span className="text-[10px] font-bold text-emerald-400 uppercase">AI Coaching: Sub-To Rebuttal</span>
-            </div>
-            <p className="text-xs italic">"John, I understand. What if we could take over those payments for you and give you a bit of cash on top? That way the debt is handled today."</p>
-          </motion.div>
-        </div>
-      </GlassCard>
-
-      {/* Battlecard Toggles */}
-      <div className="grid grid-cols-3 gap-2">
-        {['CASH', 'SUB-TO', 'NOVATION'].map((type) => (
-          <button key={type} className="py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-bold hover:bg-white/10 transition-colors">
-            {type}
-          </button>
-        ))}
-      </div>
-    </div>
+    <NegotiatorApp deal={selectedDeal ? {
+      property_id: selectedDeal.id,
+      address: selectedDeal.address,
+      list_price: selectedDeal.arv,
+      arv: selectedDeal.arv,
+      wholesale_mao: selectedDeal.mao,
+      investor_mao: Math.round(selectedDeal.arv * 0.70 - selectedDeal.repairs),
+      equity_spread: selectedDeal.arv - selectedDeal.mao,
+      equity_pct: Math.round(((selectedDeal.arv - selectedDeal.mao) / selectedDeal.arv) * 100),
+      rehab_estimate: selectedDeal.repairs,
+      deal_grade: selectedDeal.score > 0.5 ? 'A' : 'B',
+    } : null} />
   );
 
-  return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white font-sans selection:bg-emerald-500/30">
-      {/* Status Bar Padding */}
-      <div className="h-6" />
 
-      {/* Main Content */}
-      <main className="px-4 pb-24">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={screen}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-          >
-            {screen === 'DASHBOARD' && renderDashboard()}
-            {screen === 'ANALYTICS' && renderAnalytics()}
-            {screen === 'DISPOSITION' && renderDisposition()}
-            {screen === 'NEGOTIATOR' && renderNegotiator()}
-          </motion.div>
-        </AnimatePresence>
-      </main>
-
-      {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-black/80 backdrop-blur-2xl border-t border-white/10 px-6 py-4 flex justify-between items-center z-50">
-        <NavButton active={screen === 'DASHBOARD'} onClick={() => setScreen('DASHBOARD')} icon={<LayoutDashboard />} label="Hub" />
-        <NavButton active={screen === 'ANALYTICS'} onClick={() => setScreen('ANALYTICS')} icon={<TrendingUp />} label="Deals" />
-        <div className="relative -top-8">
-          <button 
-            onClick={() => setScreen('NEGOTIATOR')}
-            className={cn(
-              "w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all",
-              screen === 'NEGOTIATOR' ? "bg-emerald-500 text-black scale-110" : "bg-white text-black"
-            )}
-          >
-            <Mic className="w-6 h-6" />
-          </button>
-        </div>
-        <NavButton active={screen === 'DISPOSITION'} onClick={() => setScreen('DISPOSITION')} icon={<Users />} label="Buyers" />
-        <NavButton active={false} onClick={() => {}} icon={<MessageSquare />} label="Chat" />
-      </nav>
-    </div>
-  );
-}
-
-function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
-  return (
-    <button 
-      onClick={onClick}
-      className={cn(
-        "flex flex-col items-center gap-1 transition-colors",
-        active ? "text-emerald-400" : "text-white/40"
-      )}
-    >
-      {React.cloneElement(icon as React.ReactElement, { className: "w-5 h-5" })}
-      <span className="text-[10px] font-medium">{label}</span>
-    </button>
-  );
-}
