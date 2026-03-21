@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
 import NegotiatorApp from './components/NegotiatorApp';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   LayoutDashboard, 
   Search, 
@@ -348,4 +348,62 @@ export default function App() {
     } : null} />
   );
 
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] text-white font-sans selection:bg-emerald-500/30">
+      {/* Status Bar Padding */}
+      <div className="h-6" />
 
+      {/* Main Content */}
+      <main className="px-4 pb-24">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={screen}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.2 }}
+          >
+            {screen === 'DASHBOARD' && renderDashboard()}
+            {screen === 'ANALYTICS' && renderAnalytics()}
+            {screen === 'DISPOSITION' && renderDisposition()}
+            {screen === 'NEGOTIATOR' && renderNegotiator()}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      {/* Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-black/80 backdrop-blur-2xl border-t border-white/10 px-6 py-4 flex justify-between items-center z-50">
+        <NavButton active={screen === 'DASHBOARD'} onClick={() => setScreen('DASHBOARD')} icon={<LayoutDashboard />} label="Hub" />
+        <NavButton active={screen === 'ANALYTICS'} onClick={() => setScreen('ANALYTICS')} icon={<TrendingUp />} label="Deals" />
+        <div className="relative -top-8">
+          <button 
+            onClick={() => setScreen('NEGOTIATOR')}
+            className={cn(
+              "w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all",
+              screen === 'NEGOTIATOR' ? "bg-emerald-500 text-black scale-110" : "bg-white text-black"
+            )}
+          >
+            <Mic className="w-6 h-6" />
+          </button>
+        </div>
+        <NavButton active={screen === 'DISPOSITION'} onClick={() => setScreen('DISPOSITION')} icon={<Users />} label="Buyers" />
+        <NavButton active={false} onClick={() => {}} icon={<MessageSquare />} label="Chat" />
+      </nav>
+    </div>
+  );
+}
+
+function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+  return (
+    <button 
+      onClick={onClick}
+      className={cn(
+        "flex flex-col items-center gap-1 transition-colors",
+        active ? "text-emerald-400" : "text-white/40"
+      )}
+    >
+      {React.cloneElement(icon as React.ReactElement, { className: "w-5 h-5" })}
+      <span className="text-[10px] font-medium">{label}</span>
+    </button>
+  );
+}
